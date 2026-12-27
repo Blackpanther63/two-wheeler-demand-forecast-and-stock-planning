@@ -18,6 +18,7 @@
   <a href="https://github.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/raw/refs/heads/main/docs/stock-planner.zip"><strong>Download stock planner (ZIP)</strong></a> &nbsp;·&nbsp;
   <a href="#excel">Excel screenshots</a> &nbsp;·&nbsp;
   <a href="#mysql">SQL screenshots</a> &nbsp;·&nbsp;
+  <a href="#python">Python screenshots</a> &nbsp;·&nbsp;
   <a href="docs/manager.md">Manager brief</a> &nbsp;·&nbsp;
   <a href="notebooks/Planning.ipynb">Notebook</a> &nbsp;·&nbsp;
   <a href="docs/sql_results.md">12 SQL questions</a>
@@ -168,16 +169,45 @@ The [full 12-card audit](sql/04_dashboard_audit.sql) also checks the monthly ave
 
 ## Python
 
-**Would the same month last year have worked?** Its holdout error was 19.95%. Adjusting for recent growth brought that down to 12.06%. Holt-Winters performed best on the later test, but I had already selected the growth baseline using earlier months. I would track both models on new months before switching.
+[Full analysis notebook](notebooks/Planning.ipynb) · [Results notebook](notebooks/Results.ipynb) · [Forecast code](notebooks/forecast.py) · [Allocation code](notebooks/allocate.py)
 
-| India model | Selection WAPE | Holdout WAPE | Holdout bias |
-|---|---:|---:|---:|
-| Same month last year | 12.10% | 19.95% | −13.76% |
-| Recent growth | **11.24%** | 12.06% | +2.75% |
-| Holt-Winters | 13.90% | **5.09%** | +0.30% |
-| Calendar regression | 17.37% | 15.47% | −15.47% |
+The first screenshot shows the import code in VS Code. The four numbered outputs below are formatted exports of executed Jupyter cells. Click any image to view it at full size.
 
-WAPE measures total absolute error relative to actual volume. Positive bias means the forecast ran high overall.
+### 01 · Cleaning | Can the yearly exports be combined?
+
+[![Python import in VS Code reading the annual Excel files and checking monthly totals](images/python-clean.png)](images/python-clean.png)
+
+I read the **24 VAHAN exports** as text so that Indian comma formatting could be handled consistently. For each file, I checked the year and month headings, selected numbered detail rows, removed commas and verified that the twelve monthly counts added up to the supplied annual total.
+
+Then `melt()` converted the wide month columns into dated rows. I excluded December 2026 because it was still in progress. All **22,840 rows** matched the Power Query output before name consolidation. [Cleaning script](notebooks/clean.py) · [Cleaning log](docs/cleaning.md)
+
+### 02 · Validation | Do the three sources agree?
+
+[![Pandas checks across 95 monthly totals and the two November comparisons with FADA](images/python-checks.png)](images/python-checks.png)
+
+Each month should have one national total whether I group registrations by state, maker or fuel. The row-wise `nunique()` check passed for **95 of 95 months**. The output displays only the two months with an external FADA benchmark.
+
+VAHAN exceeded FADA by **0.072% in November 2025** and **0.378% in November 2026**. Both gaps were below the 2% investigation threshold. Late registrations can still change the snapshot.
+
+### 03 · Seasonality | What changed when Diwali moved?
+
+[![Monthly registrations since 2019 and paired October and November bars for each year](images/demand.png)](images/demand.png)
+
+The orange November bar grew sharply in 2026 while the blue October bar fell. Together the two months were **2.58% below 2025**, yet **62.28% above August–September 2026**. The first comparison measures annual change. The second measures the size of the seasonal peak. I would use the peak to schedule deliveries and the annual comparison to review total volume.
+
+### 04 · Backtesting | Would last year’s number have worked?
+
+[![Python rolling backtest comparing selection WAPE, holdout WAPE and bias for four national models](images/python-scores.png)](images/python-scores.png)
+
+I tested four models at 45 monthly cutoffs. Each predicted the next three months for India and 36 states and union territories. That produced **19,980 predictions**, including the gap between model selection and evaluation. The table excludes that gap.
+
+| Metric | How to read it | What happened |
+|---|---|---|
+| Selection WAPE | Sum of absolute errors divided by total actual units. Lower is better. | Recent growth won at **11.24%**, so I chose it before the final test. |
+| Holdout WAPE | The same calculation on January–November 2026 targets. | Recent growth scored **12.06%** versus **19.95%** for last year, an improvement of **7.89 percentage points**. |
+| Holdout bias | Signed error divided by total actual units. A positive value means excess volume overall. | Recent growth overestimated by **2.75%**. |
+
+Holt-Winters achieved **5.09%** on the holdout. Switching models after seeing those results would reuse the test for selection. I would compare both on fresh months before changing the planning model.
 
 <details>
 <summary><strong>How I tested the four models</strong></summary>
@@ -186,11 +216,23 @@ The national and 36 state/UT models use 45 expanding monthly origins starting in
 
 Each market’s model was fixed using targets through October 2025. November–December were held aside so the selection window ends by the earliest January forecast origin. Holdout targets cover January–November 2026, with 30 origin-horizon predictions per series and model. Overlapping forecasts count separately. WAPE divides absolute errors by total actual volume. Positive bias means overforecast. Low and high use the 10th and 90th percentiles of historical actual-minus-forecast errors by lead time, bounded to include the point estimate. These are planning scenarios without guaranteed coverage.
 
-![Monthly trend and festival timing from the Python notebook](images/demand.png)
-
-[Executed notebook](notebooks/Planning.ipynb) · [Forecast code](notebooks/forecast.py)
-
 </details>
+
+### 05 · Forecast | Which month has the highest demand?
+
+[![National low, central and high forecasts for December 2026 to February 2027 and their totals](images/python-forecast.png)](images/python-forecast.png)
+
+The central forecast totals **5,311,469 registrations**. January leads at **2,007,021**, about **552,000 more** than December. A flat monthly split would understate January demand. Apply company share and days of cover to each month separately.
+
+The low and high columns use past forecast errors for each lead time. Their totals describe planning scenarios without a guaranteed probability of coverage.
+
+### 06 · Allocation | What if the national limit is fixed?
+
+[![Pandas reconciliation showing the independent state forecasts exceed the national plan by 211,867 units](images/python-allocation.png)](images/python-allocation.png)
+
+The 108 independent state-month forecasts add up to **5,523,336 units**. That exceeds the national forecast by **211,867**, with **123,243** of the difference in December alone.
+
+For a fixed national limit, I scaled each state’s share within its month, rounded down, then assigned leftover units to the largest fractional remainders. The assertion verifies that each monthly allocation matches its national target exactly. The original state forecasts remain available for independent planning.
 
 ## Data quality
 
