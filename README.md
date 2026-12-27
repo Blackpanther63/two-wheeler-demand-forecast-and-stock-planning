@@ -16,6 +16,8 @@
 <p align="center">
   <a href="#power-bi"><strong>View dashboards</strong></a> &nbsp;·&nbsp;
   <a href="https://github.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/raw/refs/heads/main/docs/stock-planner.zip"><strong>Download stock planner (ZIP)</strong></a> &nbsp;·&nbsp;
+  <a href="#excel">Excel screenshots</a> &nbsp;·&nbsp;
+  <a href="#mysql">SQL screenshots</a> &nbsp;·&nbsp;
   <a href="docs/manager.md">Manager brief</a> &nbsp;·&nbsp;
   <a href="notebooks/Planning.ipynb">Notebook</a> &nbsp;·&nbsp;
   <a href="docs/sql_results.md">12 SQL questions</a>
@@ -64,7 +66,28 @@ The cards show India by default. Drill through from a market, then enter company
 
 ## Excel
 
-![Excel planner with blue input columns for share, opening stock, delivery days and safety days](images/planner.png)
+### 01 · Power Query | From 24 exports to one monthly table
+
+[![Excel Power Query output showing Series, Month, Label and Units for the first complete year](images/excel-power-query.png)](images/excel-power-query.png)
+
+Each row represents one label in one month. For example, the first row records **one CNG-only two-wheeler registration in January 2019**. The series column tells us whether the label describes a fuel, maker or state.
+
+I used [Power Query](excel/Registrations.pq) to combine the yearly files, skip four header rows and unpivot the month columns. I removed commas before converting units to whole numbers and excluded December 2026 because the month was still in progress.
+
+**Quality check.** All **22,840 rows** matched the independent pandas import on series, label, month and units. After cleaning maker names, 108 rows combined with existing maker-month records. Total registrations stayed the same. [See the row counts](docs/row_counts.csv).
+
+### 02 · Stock planner | From a forecast to a shipment
+
+[![Excel Stock Planner showing state, month, market forecast, four blue input columns and the action and range checks](images/excel-stock.png)](images/excel-stock.png)
+
+The planner covers **36 markets × 3 months = 108 decisions**. Row 5 shows Andhra Pradesh in December 2026. The blue cells are empty because VAHAN does not report company share or dealer inventory. The action stays at **Enter inputs** until all four values are available.
+
+| Columns | What the planner does |
+|---|---|
+| A–C · Market forecast | Looks up the central forecast by state and month using `XLOOKUP`, with `INDEX/MATCH` for older Excel versions. |
+| D–G · Dealer inputs | Takes company share as a percentage, opening stock in units, delivery days and safety days. |
+| H–J · Sales and stock | Estimates company sales, rounds the cover target up to whole units and deducts opening stock. |
+| K–L · Decision | Compares the target with opening stock and checks whether the low and high scenarios support the same action. |
 
 **Try a shipment decision.** [Download the offline planner](https://github.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/raw/refs/heads/main/docs/stock-planner.zip), extract the ZIP, open [planner.html](docs/planner.html) in a browser and select **Try Andhra Pradesh example**. The demo uses the same 108 state-month forecasts as the Excel planner. All inputs stay in your browser.
 
@@ -77,11 +100,69 @@ The cards show India by default. Drill through from a market, then enter company
 
 The share, inventory and days are illustrative inputs. Each month starts independently. The [Excel workbook builder](excel/plan.py) includes a PivotTable, a year slicer and 14-, 21- and 28-day scenarios.
 
+<details>
+<summary><strong>See the exact Excel formulas for row 5 and how to interpret the action</strong></summary>
+
+**Target stock · I5**
+
+```excel
+=IF(COUNT(D5:G5)=4,ROUNDUP(C5*D5*(F5+G5)/DAY(EOMONTH(B5,0)),0),"")
+```
+
+**Units to send · J5**
+
+```excel
+=IF(ISNUMBER(I5),MAX(0,I5-E5),"")
+```
+
+The formula uses the actual number of days in the forecast month. If opening stock equals the target, hold. If it exceeds the target, reduce future receipts and send zero units. If the range check says **Review range**, verify inventory before committing to the full shipment.
+
+</details>
+
 ## MySQL
 
-![Six MySQL control totals for registrations, EV share, festival volume, uplift, forecast and growth](images/sql.png)
+### 01 · Load check | Did any registrations disappear?
 
-I kept state, maker and fuel in separate fact tables. Each describes the same registrations, so adding their totals would triple the market size. The grid shows six control values. The [full audit](sql/04_dashboard_audit.sql) matched all **12 dashboard cards** at displayed precision.
+[![MySQL Workbench result grid with state, maker, fuel and national forecast row counts and totals](images/mysql-reconciliation.png)](images/mysql-reconciliation.png)
+
+The [schema builder](sql/build.py) loads separate fact tables. State has **3,420 rows**, maker has **18,412** and fuel has **900**. Each sums to **146,224,882 registrations**. These are three views of the same market. Adding them together would triple the result. The last row is a separate three-month national forecast.
+
+### 02 · Growth query | Should November drive the next order?
+
+[![MySQL Workbench query using LAG over the monthly national series to calculate year-over-year growth](images/mysql-growth.png)](images/mysql-growth.png)
+
+[Query 01](sql/02_analysis.sql#L2-L4) uses `LAG(units,12)` to find the same month a year earlier. That works because the national series contains all 95 consecutive months. `NULLIF` prevents division by a zero prior value.
+
+| Comparison | 2025 units | 2026 units | Change |
+|---|---:|---:|---:|
+| October | 3,240,779 | 2,336,858 | −27.89% |
+| November | 2,646,123 | 3,398,191 | +28.42% |
+| **October + November** | **5,886,902** | **5,735,049** | **−2.58%** |
+
+Diwali moved from October to November. [Query 07](sql/02_analysis.sql) groups both months for each year, giving dealers a more useful comparison before they increase stock.
+
+### 03 · Forecast query | Which months need the most stock?
+
+[![MySQL Workbench showing low, central and high India forecasts for December 2026 through February 2027](images/mysql-forecast.png)](images/mysql-forecast.png)
+
+[Query 12](sql/02_analysis.sql) joins the forecast and market tables on `state_id` and selects India. The three `mid_units` values sum to **5,311,469**. January has the highest central forecast at **2,007,021**. Review January replenishment separately from December instead of splitting the total equally.
+
+### 04 · Dashboard audit | Do the Power BI numbers match?
+
+[![MySQL Workbench showing the dashboard control query and six results in one row](images/mysql-kpis.png)](images/mysql-kpis.png)
+
+The [query shown above](sql/03_cards.sql) returns six measures. MySQL displays the ratios as decimals. Power BI formats them as percentages.
+
+| SQL output | Dashboard reading | Period |
+|---|---:|---|
+| `registrations` | 146,224,882 | January 2019–November 2026 |
+| `ev_share` | 4.36% | Battery electric share across all 95 months |
+| `pair_units` | 33,698,981 | All October and November registrations |
+| `uplift` | 57.27% | October–November versus August–September, pooled across years |
+| `central_forecast` | 5,311,469 | December 2026–February 2027 |
+| `ytd_growth` | 14.66% | January–November 2026 versus the same months in 2025 |
+
+The [full 12-card audit](sql/04_dashboard_audit.sql) also checks the monthly average, separate October and November totals, low and high forecasts and holdout WAPE. All 12 matched at displayed precision.
 
 [Schema builder](sql/build.py) · [Business queries](sql/02_analysis.sql) · [Results and actions](docs/sql_results.md) · [Validation](docs/checks.md)
 

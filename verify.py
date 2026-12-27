@@ -113,6 +113,6 @@ for path in pages.rglob('visual.json'):
 assert cards=={'Sales.'+k for k in ['Registrations','Monthly average','YoY','EV India','October','November','Oct plus Nov','Uplift','Lower plan','Market forecast','Upper plan','Model WAPE']}
 for doc in [Path('README.md'),*Path('docs').glob('*.md')]:
     for link in re.findall(r'\]\(([^)]+)\)',doc.read_text(encoding='utf8')):
-        if '://' not in link:
-            assert (doc.parent/link.strip('<>')).exists(),(doc,link)
+        if '://' not in link and not link.startswith('#'):
+            assert (doc.parent/link.strip('<>').split('#')[0]).exists(),(doc,link)
 print('PASS: 12 card bindings and local documentation links.')
