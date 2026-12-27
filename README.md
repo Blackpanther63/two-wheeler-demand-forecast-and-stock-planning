@@ -24,7 +24,7 @@
   <a href="docs/sql_results.md">12 SQL questions</a>
 </p>
 
-[![Power BI overview showing 146.2 million registrations, the monthly trend, state rankings and India map](images/overview.png)](images/overview.png)
+[![Power BI overview showing 146.2 million registrations, the monthly trend, state rankings and India map](images/overview.png)](https://raw.githubusercontent.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/main/images/overview.png)
 
 ## Results snapshot
 
@@ -47,13 +47,13 @@
 
 ### 02 · Festival effect
 
-[![Power BI comparison of October and November registrations by year, with Diwali dates and uplift](images/festival.png)](images/festival.png)
+[![Power BI comparison of October and November registrations by year, with Diwali dates and uplift](images/festival.png)](https://raw.githubusercontent.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/main/images/festival.png)
 
 The tallest November bar comes after a quieter October. Together the two months recorded **5,735,049** registrations in 2026, down from **5,886,902** in 2025. The 57.3% card pools all eight years. The 62.3% table entry covers 2026 alone.
 
 ### 03 · Forecast and stock plan
 
-[![Power BI forecast scenarios with market, company share, stock cover and opening inventory controls](images/planning.png)](images/planning.png)
+[![Power BI forecast scenarios with market, company share, stock cover and opening inventory controls](images/planning.png)](https://raw.githubusercontent.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/main/images/planning.png)
 
 The cards show India by default. Drill through from a market, then enter company share, cover days and opening stock to see the proposed action. The low and high totals are sums of monthly scenarios.
 
@@ -67,11 +67,29 @@ The cards show India by default. Drill through from a market, then enter company
 
 ## Excel
 
+The Excel and SQL previews show selected results in larger type. Each links to the original screenshot and an expandable text version.
+
 ### 01 · Power Query | From 24 exports to one monthly table
 
-[![Excel Power Query output showing Series, Month, Label and Units for the first complete year](images/excel-power-query.png)](images/excel-power-query.png)
+[![Power Query output](images/clear/excel-power-query.png)](https://raw.githubusercontent.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/main/images/clear/excel-power-query.png)
 
-Each row represents one label in one month. For example, the first row records **one CNG-only two-wheeler registration in January 2019**. The series column tells us whether the label describes a fuel, maker or state.
+[Full resolution](https://raw.githubusercontent.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/main/images/clear/excel-power-query.png) · [Original screenshot](images/excel-power-query.png)
+
+<details>
+<summary>Read as text</summary>
+
+| Series | Month | Label | Units |
+|---|---:|---:|---:|
+| Fuel | 2019-01 | CNG ONLY | 1 |
+| Fuel | 2019-02 | CNG ONLY | 0 |
+| Fuel | 2019-03 | CNG ONLY | 1 |
+| Fuel | 2019-04 | CNG ONLY | 0 |
+
+Four sample rows from the monthly table. Each row is one fuel and month.
+
+</details>
+
+The preview shows the first four rows of the Power Query output. Each row represents one label in one month. For example, the first row records **one CNG-only two-wheeler registration in January 2019**. The series column tells us whether the label describes a fuel, maker or state.
 
 I used [Power Query](excel/Registrations.pq) to combine the yearly files, skip four header rows and unpivot the month columns. I removed commas before converting units to whole numbers and excluded December 2026 because the month was still in progress.
 
@@ -79,9 +97,26 @@ I used [Power Query](excel/Registrations.pq) to combine the yearly files, skip f
 
 ### 02 · Stock planner | From a forecast to a shipment
 
-[![Excel Stock Planner showing state, month, market forecast, four blue input columns and the action and range checks](images/excel-stock.png)](images/excel-stock.png)
+[![Andhra Pradesh  /  December 2026](images/clear/excel-stock.png)](https://raw.githubusercontent.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/main/images/clear/excel-stock.png)
 
-The planner covers **36 markets × 3 months = 108 decisions**. Row 5 shows Andhra Pradesh in December 2026. The blue cells are empty because VAHAN does not report company share or dealer inventory. The action stays at **Enter inputs** until all four values are available.
+[Full resolution](https://raw.githubusercontent.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/main/images/clear/excel-stock.png) · [Original screenshot](images/excel-stock.png)
+
+<details>
+<summary>Read as text</summary>
+
+| Planner field | Calculation or input | Units |
+|---|---:|---:|
+| Market forecast | Central scenario | 53,041 |
+| Expected sales | 10% assumed share | 5,304 |
+| Target stock | 7 + 14 days of cover | 3,594 |
+| Opening stock | Example input | 100 |
+| Units to send | Target less opening | 3,494 |
+
+Illustrative inputs only. The original workbook opens with empty inputs.
+
+</details>
+
+The preview applies example inputs to the Excel formula. Open the original screenshot to see the blank input cells. The planner covers **36 markets × 3 months = 108 decisions**. Row 5 shows Andhra Pradesh in December 2026. The blue cells in the workbook are empty because VAHAN does not report company share or dealer inventory. The action stays at **Enter inputs** until all four values are available.
 
 | Columns | What the planner does |
 |---|---|
@@ -124,13 +159,54 @@ The formula uses the actual number of days in the forecast month. If opening sto
 
 ### 01 · Load check | Did any registrations disappear?
 
-[![MySQL Workbench result grid with state, maker, fuel and national forecast row counts and totals](images/mysql-reconciliation.png)](images/mysql-reconciliation.png)
+[![Verify the database load](images/clear/mysql-reconciliation.png)](https://raw.githubusercontent.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/main/images/clear/mysql-reconciliation.png)
+
+[Full resolution](https://raw.githubusercontent.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/main/images/clear/mysql-reconciliation.png) · [Original screenshot](images/mysql-reconciliation.png)
+
+<details>
+<summary>Read as text</summary>
+
+| Series | Rows | Units |
+|---|---:|---:|
+| State | 3,420 | 146,224,882 |
+| Maker | 18,412 | 146,224,882 |
+| Fuel | 900 | 146,224,882 |
+| India forecast | 3 | 5,311,469 |
+
+The first three rows count the same registrations from different angles.
+
+</details>
 
 The [schema builder](sql/build.py) loads separate fact tables. State has **3,420 rows**, maker has **18,412** and fuel has **900**. Each sums to **146,224,882 registrations**. These are three views of the same market. Adding them together would triple the result. The last row is a separate three-month national forecast.
 
 ### 02 · Growth query | Should November drive the next order?
 
-[![MySQL Workbench query using LAG over the monthly national series to calculate year-over-year growth](images/mysql-growth.png)](images/mysql-growth.png)
+[![Compare the same month each year](images/clear/mysql-growth.png)](https://raw.githubusercontent.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/main/images/clear/mysql-growth.png)
+
+[Full resolution](https://raw.githubusercontent.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/main/images/clear/mysql-growth.png) · [Original screenshot](images/mysql-growth.png)
+
+<details>
+<summary>Read as text</summary>
+
+```sql
+WITH a AS (
+  SELECT month_start, units,
+    LAG(units, 12) OVER (ORDER BY month_start) AS prior
+  FROM national
+)
+SELECT month_start, units,
+  ROUND(100 * (units / NULLIF(prior, 0) - 1), 2) AS yoy
+FROM a ORDER BY month_start DESC;
+```
+
+| Month | 2025 | 2026 | Growth |
+|---|---:|---:|---:|
+| October | 3,240,779 | 2,336,858 | -27.89% |
+| November | 2,646,123 | 3,398,191 | +28.42% |
+
+Two months shown. Together they fell 2.58% year over year.
+
+</details>
 
 [Query 01](sql/02_analysis.sql#L2-L4) uses `LAG(units,12)` to find the same month a year earlier. That works because the national series contains all 95 consecutive months. `NULLIF` prevents division by a zero prior value.
 
@@ -144,15 +220,55 @@ Diwali moved from October to November. [Query 07](sql/02_analysis.sql) groups bo
 
 ### 03 · Forecast query | Which months need the most stock?
 
-[![MySQL Workbench showing low, central and high India forecasts for December 2026 through February 2027](images/mysql-forecast.png)](images/mysql-forecast.png)
+[![Three-month India forecast](images/clear/mysql-forecast.png)](https://raw.githubusercontent.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/main/images/clear/mysql-forecast.png)
+
+[Full resolution](https://raw.githubusercontent.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/main/images/clear/mysql-forecast.png) · [Original screenshot](images/mysql-forecast.png)
+
+<details>
+<summary>Read as text</summary>
+
+```sql
+SELECT month_start, lo, mid_units, hi
+FROM fact_forecast JOIN dim_state USING(state_id)
+WHERE label = 'INDIA'
+ORDER BY month_start;
+```
+
+| Month | Low | Central | High |
+|---|---:|---:|---:|
+| 2026-12 | 1,216,285 | 1,454,759 | 1,700,952 |
+| 2027-01 | 1,747,537 | 2,007,021 | 2,247,928 |
+| 2027-02 | 1,582,114 | 1,849,689 | 2,064,521 |
+
+January leads the three months. The central estimates total 5,311,469.
+
+</details>
 
 [Query 12](sql/02_analysis.sql) joins the forecast and market tables on `state_id` and selects India. The three `mid_units` values sum to **5,311,469**. January has the highest central forecast at **2,007,021**. Review January replenishment separately from December instead of splitting the total equally.
 
 ### 04 · Dashboard audit | Do the Power BI numbers match?
 
-[![MySQL Workbench showing the dashboard control query and six results in one row](images/mysql-kpis.png)](images/mysql-kpis.png)
+[![Dashboard control totals](images/clear/mysql-kpis.png)](https://raw.githubusercontent.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/main/images/clear/mysql-kpis.png)
 
-The [query shown above](sql/03_cards.sql) returns six measures. MySQL displays the ratios as decimals. Power BI formats them as percentages.
+[Full resolution](https://raw.githubusercontent.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/main/images/clear/mysql-kpis.png) · [Original screenshot](images/mysql-kpis.png)
+
+<details>
+<summary>Read as text</summary>
+
+| Measure | Period | Value |
+|---|---:|---:|
+| Registrations | All 95 months | 146,224,882 |
+| EV share | All 95 months | 4.36% |
+| Festival volume | Oct + Nov, all years | 33,698,981 |
+| Festival uplift | vs Aug + Sep | 57.27% |
+| Central forecast | Dec 2026 – Feb 2027 | 5,311,469 |
+| Year-to-date growth | Jan – Nov 2026 | 14.66% |
+
+Six values from the grouped query. Ratios are displayed as percentages.
+
+</details>
+
+The [grouped SQL query](sql/03_cards.sql) returns six measures. The preview presents them as rows for readability. MySQL displays the ratios as decimals. Power BI formats them as percentages.
 
 | SQL output | Dashboard reading | Period |
 |---|---:|---|
@@ -171,11 +287,33 @@ The [full 12-card audit](sql/04_dashboard_audit.sql) also checks the monthly ave
 
 [Full analysis notebook](notebooks/Planning.ipynb) · [Results notebook](notebooks/Results.ipynb) · [Forecast code](notebooks/forecast.py) · [Allocation code](notebooks/allocate.py)
 
-The first screenshot shows the import code in VS Code. The four numbered outputs below are formatted exports of executed Jupyter cells. Click any image to view it at full size.
+The previews use shortened code excerpts and the saved results. Select **Read as text** to copy the code or inspect a table on mobile. The original captures and full notebooks are linked alongside the previews.
 
 ### 01 · Cleaning | Can the yearly exports be combined?
 
-[![Python import in VS Code reading the annual Excel files and checking monthly totals](images/python-clean.png)](images/python-clean.png)
+[![Clean the VAHAN exports](images/clear/python-clean.png)](https://raw.githubusercontent.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/main/images/clear/python-clean.png)
+
+[Full resolution](https://raw.githubusercontent.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/main/images/clear/python-clean.png) · [Original screenshot](images/python-clean.png)
+
+<details>
+<summary>Read as text</summary>
+
+```python
+# Convert text counts to whole numbers
+for col in range(2,15):
+    a[col]=a[col].str.replace(',','',regex=False)
+    a[col]=a[col].astype(int)
+
+# Check monthly units against the annual total
+assert (a.loc[:,2:13].sum(axis=1)==a[14]).all()
+
+# Keep complete months only
+b=b[b.Month<'2026-12-01']
+```
+
+24 files   /   22,840 rows matched between pandas and Excel
+
+</details>
 
 I read the **24 VAHAN exports** as text so that Indian comma formatting could be handled consistently. For each file, I checked the year and month headings, selected numbered detail rows, removed commas and verified that the twelve monthly counts added up to the supplied annual total.
 
@@ -183,21 +321,66 @@ Then `melt()` converted the wide month columns into dated rows. I excluded Decem
 
 ### 02 · Validation | Do the three sources agree?
 
-[![Pandas checks across 95 monthly totals and the two November comparisons with FADA](images/python-checks.png)](images/python-checks.png)
+[![Check the national totals](images/clear/python-checks.png)](https://raw.githubusercontent.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/main/images/clear/python-checks.png)
 
-Each month should have one national total whether I group registrations by state, maker or fuel. The row-wise `nunique()` check passed for **95 of 95 months**. The output displays only the two months with an external FADA benchmark.
+[Full resolution](https://raw.githubusercontent.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/main/images/clear/python-checks.png) · [Original screenshot](images/python-checks.png)
+
+<details>
+<summary>Read as text</summary>
+
+```python
+series = quality[['state', 'maker', 'fuel']]
+assert len(series) == 95
+assert series.notna().all().all()
+assert series.nunique(axis=1).eq(1).all()
+assert quality.gap.abs().max() <= 0.02
+```
+
+| Month | VAHAN | FADA | Gap |
+|---|---:|---:|---:|
+| 2025-11 | 2,646,123 | 2,644,230 | +0.072% |
+| 2026-11 | 3,398,191 | 3,385,408 | +0.378% |
+
+95 months matched across VAHAN series. Both FADA gaps were below 2%.
+
+</details>
+
+Each month should have one national total whether I group registrations by state, maker or fuel. The row-wise `nunique()` check passed for **95 of 95 months**. The preview shows the common VAHAN total alongside FADA for the two benchmark months.
 
 VAHAN exceeded FADA by **0.072% in November 2025** and **0.378% in November 2026**. Both gaps were below the 2% investigation threshold. Late registrations can still change the snapshot.
 
 ### 03 · Seasonality | What changed when Diwali moved?
 
-[![Monthly registrations since 2019 and paired October and November bars for each year](images/demand.png)](images/demand.png)
+[![Monthly registrations since 2019 and paired October and November bars for each year](images/demand.png)](https://raw.githubusercontent.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/main/images/demand.png)
 
 The orange November bar grew sharply in 2026 while the blue October bar fell. Together the two months were **2.58% below 2025**, yet **62.28% above August–September 2026**. The first comparison measures annual change. The second measures the size of the seasonal peak. I would use the peak to schedule deliveries and the annual comparison to review total volume.
 
 ### 04 · Backtesting | Would last year’s number have worked?
 
-[![Python rolling backtest comparing selection WAPE, holdout WAPE and bias for four national models](images/python-scores.png)](images/python-scores.png)
+[![Compare forecast accuracy](images/clear/python-scores.png)](https://raw.githubusercontent.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/main/images/clear/python-scores.png)
+
+[Full resolution](https://raw.githubusercontent.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/main/images/clear/python-scores.png) · [Original screenshot](images/python-scores.png)
+
+<details>
+<summary>Read as text</summary>
+
+```python
+# Group errors by model and test period
+g = india.groupby(['model', 'sample'])
+wape = g.absolute.sum() / g.actual.sum()
+bias = g.error.sum() / g.actual.sum()
+```
+
+| Model | Selection | Holdout | Bias |
+|---|---:|---:|---:|
+| Recent growth | 11.24% | 12.06% | +2.75% |
+| Last year | 12.10% | 19.95% | -13.76% |
+| Holt-Winters | 13.90% | 5.09% | +0.30% |
+| Calendar regression | 17.37% | 15.47% | -15.47% |
+
+Selection and holdout show WAPE. Lower is better. Bias is for the holdout.
+
+</details>
 
 I tested four models at 45 monthly cutoffs. Each predicted the next three months for India and 36 states and union territories. That produced **19,980 predictions**, including the gap between model selection and evaluation. The table excludes that gap.
 
@@ -220,7 +403,30 @@ Each market’s model was fixed using targets through October 2025. November–D
 
 ### 05 · Forecast | Which month has the highest demand?
 
-[![National low, central and high forecasts for December 2026 to February 2027 and their totals](images/python-forecast.png)](images/python-forecast.png)
+[![National demand scenarios](images/clear/python-forecast.png)](https://raw.githubusercontent.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/main/images/clear/python-forecast.png)
+
+[Full resolution](https://raw.githubusercontent.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/main/images/clear/python-forecast.png) · [Original screenshot](images/python-forecast.png)
+
+<details>
+<summary>Read as text</summary>
+
+```python
+plan = national[['low', 'middle', 'high']].copy()
+assert (plan.low <= plan.middle).all()
+assert (plan.middle <= plan.high).all()
+plan.loc['Total'] = plan.sum()
+```
+
+| Month | Low | Central | High |
+|---|---:|---:|---:|
+| 2026-12 | 1,216,285 | 1,454,759 | 1,700,952 |
+| 2027-01 | 1,747,537 | 2,007,021 | 2,247,928 |
+| 2027-02 | 1,582,114 | 1,849,689 | 2,064,521 |
+| Total | 4,545,936 | 5,311,469 | 6,013,401 |
+
+January 2027 has the highest central estimate at 2,007,021 units.
+
+</details>
 
 The central forecast totals **5,311,469 registrations**. January leads at **2,007,021**, about **552,000 more** than December. A flat monthly split would understate January demand. Apply company share and days of cover to each month separately.
 
@@ -228,7 +434,31 @@ The low and high columns use past forecast errors for each lead time. Their tota
 
 ### 06 · Allocation | What if the national limit is fixed?
 
-[![Pandas reconciliation showing the independent state forecasts exceed the national plan by 211,867 units](images/python-allocation.png)](images/python-allocation.png)
+[![Reconcile state forecasts](images/clear/python-allocation.png)](https://raw.githubusercontent.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/main/images/clear/python-allocation.png)
+
+[Full resolution](https://raw.githubusercontent.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/main/images/clear/python-allocation.png) · [Original screenshot](images/python-allocation.png)
+
+<details>
+<summary>Read as text</summary>
+
+```python
+totals = states.groupby('month')[
+    ['middle', 'allocated_units']
+].sum()
+assert totals.allocated_units.eq(national.middle).all()
+excess = totals.middle - totals.allocated_units
+```
+
+| Month | Independent | Allocated | Excess |
+|---|---:|---:|---:|
+| 2026-12 | 1,578,002 | 1,454,759 | 123,243 |
+| 2027-01 | 2,040,077 | 2,007,021 | 33,056 |
+| 2027-02 | 1,905,257 | 1,849,689 | 55,568 |
+| Total | 5,523,336 | 5,311,469 | 211,867 |
+
+The fixed national plan removes 211,867 units across three months.
+
+</details>
 
 The 108 independent state-month forecasts add up to **5,523,336 units**. That exceeds the national forecast by **211,867**, with **123,243** of the difference in December alone.
 
