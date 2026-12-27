@@ -1,0 +1,1131 @@
+{
+  "compatibilityLevel": 1600,
+  "model": {
+    "annotations": [
+      {
+        "name": "PBI_QueryOrder",
+        "value": "[\"Sales\",\"Plan\",\"Fuel\",\"Maker\",\"Festival\",\"Markets\",\"Calendar\",\"SharePct\",\"CoverDays\",\"Opening\"]"
+      },
+      {
+        "name": "__PBI_TimeIntelligenceEnabled",
+        "value": "1"
+      },
+      {
+        "name": "PBI_ProTooling",
+        "value": "[\"DevMode\"]"
+      }
+    ],
+    "culture": "en-US",
+    "dataAccessOptions": {
+      "legacyRedirects": true,
+      "returnErrorValuesAsNull": true
+    },
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "relationships": [
+      {
+        "name": "790c13a3-3b03-452b-9382-39f15c16fb95",
+        "fromColumn": "month",
+        "fromTable": "Sales",
+        "toColumn": "Day",
+        "toTable": "Calendar"
+      },
+      {
+        "name": "91c3b48e-ae6d-4efd-80b3-add32bc56605",
+        "fromColumn": "state",
+        "fromTable": "Sales",
+        "toColumn": "Market",
+        "toTable": "Markets"
+      },
+      {
+        "name": "c3bacf72-34c1-453c-b958-c7b89fa1a62f",
+        "fromColumn": "month",
+        "fromTable": "Plan",
+        "toColumn": "Day",
+        "toTable": "Calendar"
+      },
+      {
+        "name": "860fad6f-9e73-48e1-b003-0e3c6fb1d736",
+        "fromColumn": "state",
+        "fromTable": "Plan",
+        "toColumn": "Market",
+        "toTable": "Markets"
+      },
+      {
+        "name": "bf51d5a8-8904-40cb-b458-c1808f7b36a8",
+        "fromColumn": "month",
+        "fromTable": "Fuel",
+        "toColumn": "Day",
+        "toTable": "Calendar"
+      },
+      {
+        "name": "50b7dd42-2d15-4dad-95e9-e4cb16bf6534",
+        "fromColumn": "month",
+        "fromTable": "Maker",
+        "toColumn": "Day",
+        "toTable": "Calendar"
+      },
+      {
+        "name": "23e47b9d-6549-4000-b47d-00f86e2a975b",
+        "fromColumn": "month",
+        "fromTable": "Festival",
+        "toColumn": "Day",
+        "toTable": "Calendar"
+      },
+      {
+        "name": "68a64714-f389-4e59-85b3-8202c165cbe4",
+        "fromColumn": "diwali",
+        "fromTable": "Festival",
+        "joinOnDateBehavior": "datePartOnly",
+        "toColumn": "Date",
+        "toTable": "LocalDateTable_73a05dc7-ce77-439c-8088-55484c5fba3c"
+      }
+    ],
+    "roles": [
+      {
+        "name": "Karnataka",
+        "annotations": [
+          {
+            "name": "PBI_Id",
+            "value": "1d22bfda2258418f9aab5482ca298d20"
+          }
+        ],
+        "modelPermission": "read",
+        "tablePermissions": [
+          {
+            "name": "Markets",
+            "filterExpression": "[Market] = \"KARNATAKA\""
+          },
+          {
+            "name": "Fuel",
+            "filterExpression": "FALSE()"
+          },
+          {
+            "name": "Maker",
+            "filterExpression": "FALSE()"
+          }
+        ]
+      }
+    ],
+    "sourceQueryCulture": "en-IN",
+    "tables": [
+      {
+        "name": "Sales",
+        "columns": [
+          {
+            "name": "month",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ],
+            "dataType": "dateTime",
+            "formatString": "mmm yyyy",
+            "lineageTag": "4261b83a-0ffa-4c80-8583-f1916c04501b",
+            "sourceColumn": "month",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "state",
+            "dataType": "string",
+            "lineageTag": "88bb8fa7-e29b-4ac7-a680-58b385036d5c",
+            "sourceColumn": "state",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "units",
+            "dataType": "int64",
+            "lineageTag": "f7fe8e9f-e7eb-4fc9-b50e-a9c09d0ad28e",
+            "sourceColumn": "units",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "69d361a5-dc6e-4ef3-be88-3f4fc8e950d4",
+        "measures": [
+          {
+            "name": "Registrations",
+            "expression": "SUM(Sales[units])",
+            "formatString": "#,0",
+            "lineageTag": "15248cb8-24ca-4ebf-bb8c-e0f34b3d9a90"
+          },
+          {
+            "name": "YoY",
+            "expression": [
+              "VAR Cutoff = MAX(Sales[month])",
+              "VAR FirstDay = DATE(YEAR(Cutoff),1,1)",
+              "VAR CurrentUnits = CALCULATE([Registrations],DATESBETWEEN(Calendar[Day],FirstDay,Cutoff))",
+              "VAR PriorUnits = CALCULATE([Registrations],SAMEPERIODLASTYEAR(DATESBETWEEN(Calendar[Day],FirstDay,Cutoff)))",
+              "RETURN IF(NOT ISBLANK(Cutoff),DIVIDE(CurrentUnits-PriorUnits,PriorUnits))"
+            ],
+            "formatString": "0.00%",
+            "lineageTag": "fccc84f2-4e52-4a19-8d11-3556a1b55a53"
+          },
+          {
+            "name": "EV India",
+            "expression": "DIVIDE(CALCULATE(SUM(Fuel[units]),Fuel[fuel] IN {\"PURE EV\",\"ELECTRIC(BOV)\"}),SUM(Fuel[units]))",
+            "formatString": "0.00%",
+            "lineageTag": "4afaeb52-3c43-4fca-a774-b739dc0d39ef"
+          },
+          {
+            "name": "Rolling quarter",
+            "expression": "CALCULATE([Registrations], DATESINPERIOD(Calendar[Day], MAX(Sales[month]), -3, MONTH))",
+            "formatString": "#,0",
+            "lineageTag": "5f1daf56-ba92-458a-a2a7-ac1649c0e22b"
+          },
+          {
+            "name": "State rank",
+            "expression": "IF(ISINSCOPE(Markets[Market]) && NOT ISBLANK([Registrations]),RANKX(ALLSELECTED(Markets[Market]),[Registrations],,DESC,Dense))",
+            "formatString": "#,0",
+            "lineageTag": "abf096ca-0012-4857-bce9-ff8412f7b4f0"
+          },
+          {
+            "name": "October",
+            "expression": "CALCULATE([Registrations],Calendar[MonthNo]=10)",
+            "formatString": "#,0",
+            "lineageTag": "afe2d6c1-7be6-48d8-b9ac-8f4401efe37a"
+          },
+          {
+            "name": "November",
+            "expression": "CALCULATE([Registrations],Calendar[MonthNo]=11)",
+            "formatString": "#,0",
+            "lineageTag": "75c104b7-130b-4944-bf48-4e76343f4eef"
+          },
+          {
+            "name": "Oct plus Nov",
+            "expression": "[October]+[November]",
+            "formatString": "#,0",
+            "lineageTag": "289ca1d7-44c0-419a-a653-281125e301b1"
+          },
+          {
+            "name": "Uplift",
+            "expression": "VAR BaseUnits=CALCULATE([Registrations],Calendar[MonthNo] IN {8,9}) RETURN DIVIDE([Oct plus Nov]-BaseUnits,BaseUnits)",
+            "formatString": "0.0%",
+            "lineageTag": "2b13b94a-7b6e-45e6-9b08-98a3fed32431"
+          },
+          {
+            "name": "Diwali date",
+            "expression": "IF(HASONEVALUE(Calendar[Year]) && NOT ISBLANK([Registrations]),FORMAT(MAX(Festival[diwali]),\"dd MMM yyyy\"))",
+            "lineageTag": "db5bbf47-bb19-4a90-bd84-9dda0419a14e"
+          },
+          {
+            "name": "Low",
+            "expression": "IF(HASONEVALUE(Markets[Market]),SUM(Plan[low]))",
+            "formatString": "#,0",
+            "lineageTag": "c76ef0c9-745f-4380-a101-94e370fbbf90"
+          },
+          {
+            "name": "Middle",
+            "expression": "IF(HASONEVALUE(Markets[Market]),SUM(Plan[middle]))",
+            "formatString": "#,0",
+            "lineageTag": "6290d188-622f-46bd-a442-2a97edf90b12"
+          },
+          {
+            "name": "High",
+            "expression": "IF(HASONEVALUE(Markets[Market]),SUM(Plan[high]))",
+            "formatString": "#,0",
+            "lineageTag": "f4a5bd45-b78f-4007-a08a-29449b6998fa"
+          },
+          {
+            "name": "WAPE",
+            "expression": "IF(HASONEVALUE(Markets[Market]),AVERAGE(Plan[wape]))",
+            "formatString": "0.0%",
+            "lineageTag": "4b96aaef-bfed-4d2a-8886-550b5ed04118"
+          },
+          {
+            "name": "Bias",
+            "expression": "IF(HASONEVALUE(Markets[Market]),AVERAGE(Plan[bias]))",
+            "formatString": "0.0%",
+            "lineageTag": "c2eb8fdd-0a7b-4348-b439-dc3ba1ac0447"
+          },
+          {
+            "name": "Target stock",
+            "expression": "VAR ShareInput=SELECTEDVALUE(SharePct[SharePct]) VAR Cover=SELECTEDVALUE(CoverDays[CoverDays],21) RETURN IF(HASONEVALUE(Calendar[Period]) && NOT ISBLANK(ShareInput) && NOT ISBLANK([Middle]),ROUNDUP([Middle]*ShareInput*Cover/100/DAY(EOMONTH(MAX(Calendar[Day]),0)),0))",
+            "formatString": "#,0",
+            "lineageTag": "089d283d-a1da-4712-99be-b9c66c1b6718"
+          },
+          {
+            "name": "Market forecast",
+            "expression": "IF(HASONEVALUE(Markets[Market]),SUM(Plan[middle]),IF(NOT ISFILTERED(Markets[Market]),CALCULATE(SUM(Plan[middle]),Markets[Market]=\"INDIA\")))",
+            "formatString": "#,0",
+            "lineageTag": "5e11cbac-e109-46f0-a6dc-046c8664b373"
+          },
+          {
+            "name": "Action",
+            "expression": "VAR StartUnits=SELECTEDVALUE(Opening[Units]) RETURN IF(NOT ISBLANK([Target stock]) && NOT ISBLANK(StartUnits),SWITCH(TRUE(),[Target stock]>StartUnits,\"Increase\",[Target stock]<StartUnits,\"Reduce\",\"Hold\"))",
+            "lineageTag": "839e8bf1-d9a9-4bfe-b975-85520e746c09"
+          },
+          {
+            "name": "Monthly average",
+            "expression": "DIVIDE([Registrations],DISTINCTCOUNT(Sales[month]))",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Lower plan",
+            "expression": "IF(HASONEVALUE(Markets[Market]),SUM(Plan[low]),IF(NOT ISFILTERED(Markets[Market]),CALCULATE(SUM(Plan[low]),Markets[Market]=\"INDIA\")))",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Central plan",
+            "expression": "IF(HASONEVALUE(Markets[Market]),SUM(Plan[middle]),IF(NOT ISFILTERED(Markets[Market]),CALCULATE(SUM(Plan[middle]),Markets[Market]=\"INDIA\")))",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Upper plan",
+            "expression": "IF(HASONEVALUE(Markets[Market]),SUM(Plan[high]),IF(NOT ISFILTERED(Markets[Market]),CALCULATE(SUM(Plan[high]),Markets[Market]=\"INDIA\")))",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Model WAPE",
+            "expression": "IF(HASONEVALUE(Markets[Market]),AVERAGE(Plan[wape]),IF(NOT ISFILTERED(Markets[Market]),CALCULATE(AVERAGE(Plan[wape]),Markets[Market]=\"INDIA\")))",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Latest YTD",
+            "expression": "VAR LastMonth = MAX(Sales[month]) RETURN IF(NOT ISBLANK(LastMonth),CALCULATE([Registrations],DATESBETWEEN(Calendar[Day],DATE(YEAR(LastMonth),1,1),LastMonth)))",
+            "formatString": "#,0"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Sales",
+            "mode": "import",
+            "source": {
+              "expression": "let Source = Csv.Document(File.Contents(\"C:\\TwoWheeler\\data\\clean\\state.csv\"),[Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]), Typed = Table.TransformColumnTypes(Headers,{{\"month\",type date},{\"state\",type text},{\"units\",Int64.Type}},\"en-US\") in Typed",
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Plan",
+        "columns": [
+          {
+            "name": "month",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ],
+            "dataType": "dateTime",
+            "formatString": "mmm yyyy",
+            "lineageTag": "1c4b7120-4b0a-466b-a9b6-e4f4ea6e5929",
+            "sourceColumn": "month",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "state",
+            "dataType": "string",
+            "lineageTag": "4de97be8-4245-4f73-a572-e8d819c10870",
+            "sourceColumn": "state",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "priority",
+            "dataType": "int64",
+            "lineageTag": "f937853c-8b71-4e63-beb4-bd0c74a5599e",
+            "sourceColumn": "priority",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "model",
+            "dataType": "string",
+            "lineageTag": "12e6456a-d920-4557-bb59-beb18b3fdb21",
+            "sourceColumn": "model",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "low",
+            "dataType": "int64",
+            "lineageTag": "57179c80-d27e-4fb9-9e04-dc76d3b96a01",
+            "sourceColumn": "low",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "middle",
+            "dataType": "int64",
+            "lineageTag": "29be8f34-d8fa-4216-8980-7da86f260eaa",
+            "sourceColumn": "middle",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "high",
+            "dataType": "int64",
+            "lineageTag": "c2693d98-0934-4302-90fe-74361570d63c",
+            "sourceColumn": "high",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "wape",
+            "dataType": "double",
+            "lineageTag": "f9723a3b-92a4-413c-aeda-6c16a04cdc11",
+            "sourceColumn": "wape",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "bias",
+            "dataType": "double",
+            "lineageTag": "9e7fd986-3763-4aad-b20d-9661e725ebbb",
+            "sourceColumn": "bias",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "eded7e33-ac11-4299-bf0a-375c17ed21eb",
+        "partitions": [
+          {
+            "name": "Plan",
+            "mode": "import",
+            "source": {
+              "expression": "let Source = Csv.Document(File.Contents(\"C:\\TwoWheeler\\data\\clean\\forecast.csv\"),[Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]), Typed = Table.TransformColumnTypes(Headers,{{\"month\",type date},{\"state\",type text},{\"priority\",Int64.Type},{\"model\",type text},{\"low\",Int64.Type},{\"middle\",Int64.Type},{\"high\",Int64.Type},{\"wape\",type number},{\"bias\",type number}},\"en-US\") in Typed",
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Fuel",
+        "columns": [
+          {
+            "name": "month",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ],
+            "dataType": "dateTime",
+            "formatString": "mmm yyyy",
+            "lineageTag": "67389932-41ab-40c5-80bf-aed16e157f38",
+            "sourceColumn": "month",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "fuel",
+            "dataType": "string",
+            "lineageTag": "3aae01e9-f58f-4bbd-9758-5ab7d11d3533",
+            "sourceColumn": "fuel",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "units",
+            "dataType": "int64",
+            "lineageTag": "5a060fcf-d56e-4a41-a119-dad7e2312077",
+            "sourceColumn": "units",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "fb3a6b81-c172-42d8-9254-25ed946f09d6",
+        "partitions": [
+          {
+            "name": "Fuel",
+            "mode": "import",
+            "source": {
+              "expression": "let Source = Csv.Document(File.Contents(\"C:\\TwoWheeler\\data\\clean\\fuel.csv\"),[Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]), Typed = Table.TransformColumnTypes(Headers,{{\"month\",type date},{\"fuel\",type text},{\"units\",Int64.Type}},\"en-US\") in Typed",
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Maker",
+        "columns": [
+          {
+            "name": "month",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ],
+            "dataType": "dateTime",
+            "formatString": "mmm yyyy",
+            "lineageTag": "d32a4ad4-407a-44bb-abef-6a4cbb387642",
+            "sourceColumn": "month",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "maker",
+            "dataType": "string",
+            "lineageTag": "469aaa31-b153-4335-b0bf-2dc422fc55bb",
+            "sourceColumn": "maker",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "units",
+            "dataType": "int64",
+            "lineageTag": "9def2c93-dadf-4d11-88c0-f756fb72a2ab",
+            "sourceColumn": "units",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "79eec767-8c8a-46a3-9bf1-0bdbd4be9502",
+        "partitions": [
+          {
+            "name": "Maker",
+            "mode": "import",
+            "source": {
+              "expression": "let Source = Csv.Document(File.Contents(\"C:\\TwoWheeler\\data\\clean\\maker.csv\"),[Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]), Typed = Table.TransformColumnTypes(Headers,{{\"month\",type date},{\"maker\",type text},{\"units\",Int64.Type}},\"en-US\") in Typed",
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Festival",
+        "columns": [
+          {
+            "name": "month",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ],
+            "dataType": "dateTime",
+            "formatString": "mmm yyyy",
+            "lineageTag": "07c253db-a2a2-4430-bf47-bcd6876098b6",
+            "sourceColumn": "month",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "diwali",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ],
+            "dataType": "dateTime",
+            "formatString": "mmm yyyy",
+            "lineageTag": "001cc18c-8e13-4036-b67a-e7c504e746e7",
+            "sourceColumn": "diwali",
+            "summarizeBy": "none",
+            "variations": [
+              {
+                "name": "Variation",
+                "defaultHierarchy": {
+                  "hierarchy": "Date Hierarchy",
+                  "table": "LocalDateTable_73a05dc7-ce77-439c-8088-55484c5fba3c"
+                },
+                "isDefault": true,
+                "relationship": "68a64714-f389-4e59-85b3-8202c165cbe4"
+              }
+            ]
+          },
+          {
+            "name": "days_to_diwali",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "dataType": "int64",
+            "lineageTag": "313f306e-5bb4-4b3c-82d7-46ae21be739f",
+            "sourceColumn": "days_to_diwali",
+            "summarizeBy": "sum"
+          },
+          {
+            "name": "festival",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "dataType": "int64",
+            "lineageTag": "cfc45610-84e6-41fe-b68d-7671e5c79656",
+            "sourceColumn": "festival",
+            "summarizeBy": "sum"
+          },
+          {
+            "name": "covid",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "dataType": "int64",
+            "lineageTag": "94c9a634-8669-4458-90e3-f0c3f1cea597",
+            "sourceColumn": "covid",
+            "summarizeBy": "sum"
+          }
+        ],
+        "lineageTag": "a97334df-46fe-4d88-950a-d873f1155e0a",
+        "partitions": [
+          {
+            "name": "Festival",
+            "mode": "import",
+            "source": {
+              "expression": "let Source = Csv.Document(File.Contents(\"C:\\TwoWheeler\\data\\clean\\dates.csv\"),[Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]), Typed = Table.TransformColumnTypes(Headers,{{\"month\",type date},{\"diwali\",type date},{\"days_to_diwali\",Int64.Type},{\"festival\",Int64.Type},{\"covid\",Int64.Type}},\"en-US\") in Typed",
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Markets",
+        "columns": [
+          {
+            "name": "Market",
+            "dataCategory": "StateOrProvince",
+            "dataType": "string",
+            "lineageTag": "5212a492-f261-4a69-a458-f4665eb5b312",
+            "sourceColumn": "Market",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "329b8a1a-6ad2-473c-856e-10dc32df925b",
+        "partitions": [
+          {
+            "name": "Markets",
+            "mode": "import",
+            "source": {
+              "expression": "#table(type table [Market=text],{{\"ANDAMAN AND NICOBAR ISLANDS\"},{\"ANDHRA PRADESH\"},{\"ARUNACHAL PRADESH\"},{\"ASSAM\"},{\"BIHAR\"},{\"CHANDIGARH\"},{\"CHHATTISGARH\"},{\"DADRA AND NAGAR HAVELI AND DAMAN AND DIU\"},{\"DELHI\"},{\"GOA\"},{\"GUJARAT\"},{\"HARYANA\"},{\"HIMACHAL PRADESH\"},{\"INDIA\"},{\"JAMMU AND KASHMIR\"},{\"JHARKHAND\"},{\"KARNATAKA\"},{\"KERALA\"},{\"LADAKH\"},{\"LAKSHADWEEP\"},{\"MADHYA PRADESH\"},{\"MAHARASHTRA\"},{\"MANIPUR\"},{\"MEGHALAYA\"},{\"MIZORAM\"},{\"NAGALAND\"},{\"ODISHA\"},{\"PUDUCHERRY\"},{\"PUNJAB\"},{\"RAJASTHAN\"},{\"SIKKIM\"},{\"TAMIL NADU\"},{\"TELANGANA\"},{\"TRIPURA\"},{\"UTTAR PRADESH\"},{\"UTTARAKHAND\"},{\"WEST BENGAL\"}})",
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Calendar",
+        "columns": [
+          {
+            "name": "Day",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ],
+            "dataType": "dateTime",
+            "formatString": "mmm yyyy",
+            "isKey": true,
+            "lineageTag": "e1a12ab1-335f-4d07-b1d1-64b0ff009997",
+            "sourceColumn": "Day",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Year",
+            "dataType": "int64",
+            "lineageTag": "d3cff559-ecc2-433d-be74-a99ef34d3bc8",
+            "sourceColumn": "Year",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Period",
+            "dataType": "string",
+            "lineageTag": "2008c364-9865-461d-acf5-4f203e703900",
+            "sourceColumn": "Period",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "MonthNo",
+            "dataType": "int64",
+            "lineageTag": "59fb9053-7d7c-4787-ac75-5e4e6abf595c",
+            "sourceColumn": "MonthNo",
+            "summarizeBy": "none"
+          }
+        ],
+        "dataCategory": "Time",
+        "lineageTag": "0826095e-ac05-4405-9525-e79b918704ad",
+        "partitions": [
+          {
+            "name": "Calendar",
+            "mode": "import",
+            "source": {
+              "expression": "let Days=Table.FromList(List.Dates(#date(2019,1,1),Duration.Days(#date(2028,1,1)-#date(2019,1,1)),#duration(1,0,0,0)),Splitter.SplitByNothing(),{\"Day\"}), Typed=Table.TransformColumnTypes(Days,{{\"Day\",type date}}), Y=Table.AddColumn(Typed,\"Year\",each Date.Year([Day]),Int64.Type), P=Table.AddColumn(Y,\"Period\",each Date.ToText([Day],\"yyyy-MM\"),type text), M=Table.AddColumn(P,\"MonthNo\",each Date.Month([Day]),Int64.Type) in M",
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "SharePct",
+        "columns": [
+          {
+            "name": "SharePct",
+            "dataType": "int64",
+            "lineageTag": "d153a412-1e36-445b-97e3-06d71b14a4d0",
+            "sourceColumn": "SharePct",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "f44fd9a9-6f2e-4a6f-88a5-5021b52e6bab",
+        "partitions": [
+          {
+            "name": "SharePct",
+            "mode": "import",
+            "source": {
+              "expression": "Table.FromColumns({{1..100}},type table [SharePct=Int64.Type])",
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "CoverDays",
+        "columns": [
+          {
+            "name": "CoverDays",
+            "dataType": "int64",
+            "lineageTag": "34d91c02-1cf4-4930-974c-5843360ac16c",
+            "sourceColumn": "CoverDays",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "203060d9-1db7-4b33-b239-45cadf529d02",
+        "partitions": [
+          {
+            "name": "CoverDays",
+            "mode": "import",
+            "source": {
+              "expression": "Table.FromColumns({{1..60}},type table [CoverDays=Int64.Type])",
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "DateTableTemplate_d05975f5-b1a1-423a-b10b-28dc8fd3d635",
+        "annotations": [
+          {
+            "name": "__PBI_TemplateDateTable",
+            "value": "true"
+          },
+          {
+            "name": "DefaultItem",
+            "value": "DateHierarchy"
+          }
+        ],
+        "columns": [
+          {
+            "name": "Date",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "User"
+              }
+            ],
+            "dataCategory": "PaddedDateTableDates",
+            "dataType": "dateTime",
+            "formatString": "General Date",
+            "isHidden": true,
+            "isNameInferred": true,
+            "lineageTag": "d4d7ea03-ce1d-4f6f-8a0b-c7e8cff69bdb",
+            "sourceColumn": "[Date]",
+            "summarizeBy": "none",
+            "type": "calculatedTableColumn"
+          },
+          {
+            "name": "Year",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "User"
+              },
+              {
+                "name": "TemplateId",
+                "value": "Year"
+              }
+            ],
+            "dataCategory": "Years",
+            "dataType": "int64",
+            "expression": "YEAR([Date])",
+            "formatString": "0",
+            "isHidden": true,
+            "lineageTag": "f5a5d631-64d4-4c87-99d1-73d5c78f8810",
+            "summarizeBy": "none",
+            "type": "calculated"
+          },
+          {
+            "name": "MonthNo",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "User"
+              },
+              {
+                "name": "TemplateId",
+                "value": "MonthNumber"
+              }
+            ],
+            "dataCategory": "MonthOfYear",
+            "dataType": "int64",
+            "expression": "MONTH([Date])",
+            "formatString": "0",
+            "isHidden": true,
+            "lineageTag": "8dbe36fd-254c-4019-98cc-d94d8be9b747",
+            "summarizeBy": "none",
+            "type": "calculated"
+          },
+          {
+            "name": "Month",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "User"
+              },
+              {
+                "name": "TemplateId",
+                "value": "Month"
+              }
+            ],
+            "dataCategory": "Months",
+            "dataType": "string",
+            "expression": "FORMAT([Date], \"MMMM\")",
+            "isHidden": true,
+            "lineageTag": "98bc4dc5-7eca-4ee6-965a-7fd9c107ac9f",
+            "sortByColumn": "MonthNo",
+            "summarizeBy": "none",
+            "type": "calculated"
+          },
+          {
+            "name": "QuarterNo",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "User"
+              },
+              {
+                "name": "TemplateId",
+                "value": "QuarterNumber"
+              }
+            ],
+            "dataCategory": "QuarterOfYear",
+            "dataType": "int64",
+            "expression": "INT(([MonthNo] + 2) / 3)",
+            "formatString": "0",
+            "isHidden": true,
+            "lineageTag": "a64657d1-a157-4df1-9ca1-f95de783efb9",
+            "summarizeBy": "none",
+            "type": "calculated"
+          },
+          {
+            "name": "Quarter",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "User"
+              },
+              {
+                "name": "TemplateId",
+                "value": "Quarter"
+              }
+            ],
+            "dataCategory": "Quarters",
+            "dataType": "string",
+            "expression": "\"Qtr \" & [QuarterNo]",
+            "isHidden": true,
+            "lineageTag": "77f7f07f-887a-4755-a323-15a5f72170e3",
+            "sortByColumn": "QuarterNo",
+            "summarizeBy": "none",
+            "type": "calculated"
+          },
+          {
+            "name": "Day",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "User"
+              },
+              {
+                "name": "TemplateId",
+                "value": "Day"
+              }
+            ],
+            "dataCategory": "DayOfMonth",
+            "dataType": "int64",
+            "expression": "DAY([Date])",
+            "formatString": "0",
+            "isHidden": true,
+            "lineageTag": "0b63afe1-5763-4e4d-bdca-d94c008f9ff2",
+            "summarizeBy": "none",
+            "type": "calculated"
+          }
+        ],
+        "hierarchies": [
+          {
+            "name": "Date Hierarchy",
+            "annotations": [
+              {
+                "name": "TemplateId",
+                "value": "DateHierarchy"
+              }
+            ],
+            "levels": [
+              {
+                "name": "Year",
+                "column": "Year",
+                "lineageTag": "53ddc98d-438d-432a-b4ad-0135162d4879",
+                "ordinal": 0
+              },
+              {
+                "name": "Quarter",
+                "column": "Quarter",
+                "lineageTag": "1ac5d071-1e79-4e18-af77-281f4bcd30e6",
+                "ordinal": 1
+              },
+              {
+                "name": "Month",
+                "column": "Month",
+                "lineageTag": "e76eeab2-12e4-429b-8f28-ccf78214d07e",
+                "ordinal": 2
+              },
+              {
+                "name": "Day",
+                "column": "Day",
+                "lineageTag": "4e8d849f-63c9-434c-885d-3d63e89c9853",
+                "ordinal": 3
+              }
+            ],
+            "lineageTag": "9c9f31e5-07e9-4d16-8746-eb1a37a0c0b7"
+          }
+        ],
+        "isHidden": true,
+        "isPrivate": true,
+        "lineageTag": "60ddc17c-799a-4eb4-86a5-69f2bb5cf30c",
+        "partitions": [
+          {
+            "name": "DateTableTemplate_d05975f5-b1a1-423a-b10b-28dc8fd3d635",
+            "mode": "import",
+            "source": {
+              "expression": "Calendar(Date(2015,1,1), Date(2015,1,1))",
+              "type": "calculated"
+            }
+          }
+        ]
+      },
+      {
+        "name": "LocalDateTable_73a05dc7-ce77-439c-8088-55484c5fba3c",
+        "annotations": [
+          {
+            "name": "__PBI_LocalDateTable",
+            "value": "true"
+          }
+        ],
+        "columns": [
+          {
+            "name": "Date",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "User"
+              }
+            ],
+            "dataCategory": "PaddedDateTableDates",
+            "dataType": "dateTime",
+            "formatString": "General Date",
+            "isHidden": true,
+            "isNameInferred": true,
+            "lineageTag": "7309c46f-75a5-45a5-9947-8cceee7c9faf",
+            "sourceColumn": "[Date]",
+            "summarizeBy": "none",
+            "type": "calculatedTableColumn"
+          },
+          {
+            "name": "Year",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "User"
+              },
+              {
+                "name": "TemplateId",
+                "value": "Year"
+              }
+            ],
+            "dataCategory": "Years",
+            "dataType": "int64",
+            "expression": "YEAR([Date])",
+            "formatString": "0",
+            "isHidden": true,
+            "lineageTag": "5893d224-5397-40a5-b65b-9e02a4ae2343",
+            "summarizeBy": "none",
+            "type": "calculated"
+          },
+          {
+            "name": "MonthNo",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "User"
+              },
+              {
+                "name": "TemplateId",
+                "value": "MonthNumber"
+              }
+            ],
+            "dataCategory": "MonthOfYear",
+            "dataType": "int64",
+            "expression": "MONTH([Date])",
+            "formatString": "0",
+            "isHidden": true,
+            "lineageTag": "e1f33a34-7674-445e-be37-5675975a0a17",
+            "summarizeBy": "none",
+            "type": "calculated"
+          },
+          {
+            "name": "Month",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "User"
+              },
+              {
+                "name": "TemplateId",
+                "value": "Month"
+              }
+            ],
+            "dataCategory": "Months",
+            "dataType": "string",
+            "expression": "FORMAT([Date], \"MMMM\")",
+            "isHidden": true,
+            "lineageTag": "f9cc50f0-7997-4942-8141-9ee2f19f2896",
+            "sortByColumn": "MonthNo",
+            "summarizeBy": "none",
+            "type": "calculated"
+          },
+          {
+            "name": "QuarterNo",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "User"
+              },
+              {
+                "name": "TemplateId",
+                "value": "QuarterNumber"
+              }
+            ],
+            "dataCategory": "QuarterOfYear",
+            "dataType": "int64",
+            "expression": "INT(([MonthNo] + 2) / 3)",
+            "formatString": "0",
+            "isHidden": true,
+            "lineageTag": "2b7409ee-d691-4dc8-868e-145021f84010",
+            "summarizeBy": "none",
+            "type": "calculated"
+          },
+          {
+            "name": "Quarter",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "User"
+              },
+              {
+                "name": "TemplateId",
+                "value": "Quarter"
+              }
+            ],
+            "dataCategory": "Quarters",
+            "dataType": "string",
+            "expression": "\"Qtr \" & [QuarterNo]",
+            "isHidden": true,
+            "lineageTag": "563cd398-1994-490e-a6e6-a2b4b6bfe778",
+            "sortByColumn": "QuarterNo",
+            "summarizeBy": "none",
+            "type": "calculated"
+          },
+          {
+            "name": "Day",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "User"
+              },
+              {
+                "name": "TemplateId",
+                "value": "Day"
+              }
+            ],
+            "dataCategory": "DayOfMonth",
+            "dataType": "int64",
+            "expression": "DAY([Date])",
+            "formatString": "0",
+            "isHidden": true,
+            "lineageTag": "6f66a035-e043-4783-8b9e-267d9a2065c3",
+            "summarizeBy": "none",
+            "type": "calculated"
+          }
+        ],
+        "hierarchies": [
+          {
+            "name": "Date Hierarchy",
+            "annotations": [
+              {
+                "name": "TemplateId",
+                "value": "DateHierarchy"
+              }
+            ],
+            "levels": [
+              {
+                "name": "Year",
+                "column": "Year",
+                "lineageTag": "b0a4fc9a-8a38-4427-aa33-c04980ebf17d",
+                "ordinal": 0
+              },
+              {
+                "name": "Quarter",
+                "column": "Quarter",
+                "lineageTag": "2e0990fd-48b9-4e20-a5c1-b5e405cfa52c",
+                "ordinal": 1
+              },
+              {
+                "name": "Month",
+                "column": "Month",
+                "lineageTag": "eecfe0f5-f8e8-454e-8637-0be462cba2c0",
+                "ordinal": 2
+              },
+              {
+                "name": "Day",
+                "column": "Day",
+                "lineageTag": "6e08c4e8-be82-41e2-8122-27a9ec7c670d",
+                "ordinal": 3
+              }
+            ],
+            "lineageTag": "638ed672-d48e-481e-8d80-bbf8dae63a9d"
+          }
+        ],
+        "isHidden": true,
+        "lineageTag": "84b61d17-6a99-4674-85c6-a7c8cd10ebff",
+        "partitions": [
+          {
+            "name": "LocalDateTable_73a05dc7-ce77-439c-8088-55484c5fba3c",
+            "mode": "import",
+            "source": {
+              "expression": "Calendar(Date(Year(MIN('Festival'[diwali])), 1, 1), Date(Year(MAX('Festival'[diwali])), 12, 31))",
+              "type": "calculated"
+            }
+          }
+        ],
+        "showAsVariationsOnly": true
+      },
+      {
+        "name": "Opening",
+        "columns": [
+          {
+            "name": "Units",
+            "dataType": "int64",
+            "lineageTag": "991198af-6e7b-4f64-899a-a6591edc9413",
+            "sourceColumn": "Units",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "b76d7880-39c8-436d-8b10-9c5b80df2e4e",
+        "partitions": [
+          {
+            "name": "Opening",
+            "mode": "import",
+            "source": {
+              "expression": "Table.FromColumns({List.Numbers(0,1001,50)},type table [Units=Int64.Type])",
+              "type": "m"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

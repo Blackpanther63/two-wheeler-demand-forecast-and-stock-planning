@@ -1,0 +1,9 @@
+# Local environment for the December 2026 analysis
+pandas
+numpy
+openpyxl
+matplotlib
+nbformat
+nbclient
+ipykernel
+pywin32 ; sys_platform == "win32"

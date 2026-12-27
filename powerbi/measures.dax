@@ -1,0 +1,51 @@
+Registrations = SUM(Sales[units])
+
+YoY = VAR Cutoff = MAX(Sales[month])
+VAR FirstDay = DATE(YEAR(Cutoff),1,1)
+VAR CurrentUnits = CALCULATE([Registrations],DATESBETWEEN(Calendar[Day],FirstDay,Cutoff))
+VAR PriorUnits = CALCULATE([Registrations],SAMEPERIODLASTYEAR(DATESBETWEEN(Calendar[Day],FirstDay,Cutoff)))
+RETURN IF(NOT ISBLANK(Cutoff),DIVIDE(CurrentUnits-PriorUnits,PriorUnits))
+
+EV India = DIVIDE(CALCULATE(SUM(Fuel[units]),Fuel[fuel] IN {"PURE EV","ELECTRIC(BOV)"}),SUM(Fuel[units]))
+
+Rolling quarter = CALCULATE([Registrations], DATESINPERIOD(Calendar[Day], MAX(Sales[month]), -3, MONTH))
+
+State rank = IF(ISINSCOPE(Markets[Market]) && NOT ISBLANK([Registrations]),RANKX(ALLSELECTED(Markets[Market]),[Registrations],,DESC,Dense))
+
+October = CALCULATE([Registrations],Calendar[MonthNo]=10)
+
+November = CALCULATE([Registrations],Calendar[MonthNo]=11)
+
+Oct plus Nov = [October]+[November]
+
+Uplift = VAR BaseUnits=CALCULATE([Registrations],Calendar[MonthNo] IN {8,9}) RETURN DIVIDE([Oct plus Nov]-BaseUnits,BaseUnits)
+
+Diwali date = IF(HASONEVALUE(Calendar[Year]) && NOT ISBLANK([Registrations]),FORMAT(MAX(Festival[diwali]),"dd MMM yyyy"))
+
+Low = IF(HASONEVALUE(Markets[Market]),SUM(Plan[low]))
+
+Middle = IF(HASONEVALUE(Markets[Market]),SUM(Plan[middle]))
+
+High = IF(HASONEVALUE(Markets[Market]),SUM(Plan[high]))
+
+WAPE = IF(HASONEVALUE(Markets[Market]),AVERAGE(Plan[wape]))
+
+Bias = IF(HASONEVALUE(Markets[Market]),AVERAGE(Plan[bias]))
+
+Target stock = VAR ShareInput=SELECTEDVALUE(SharePct[SharePct]) VAR Cover=SELECTEDVALUE(CoverDays[CoverDays],21) RETURN IF(HASONEVALUE(Calendar[Period]) && NOT ISBLANK(ShareInput) && NOT ISBLANK([Middle]),ROUNDUP([Middle]*ShareInput*Cover/100/DAY(EOMONTH(MAX(Calendar[Day]),0)),0))
+
+Market forecast = IF(HASONEVALUE(Markets[Market]),SUM(Plan[middle]),IF(NOT ISFILTERED(Markets[Market]),CALCULATE(SUM(Plan[middle]),Markets[Market]="INDIA")))
+
+Action = VAR StartUnits=SELECTEDVALUE(Opening[Units]) RETURN IF(NOT ISBLANK([Target stock]) && NOT ISBLANK(StartUnits),SWITCH(TRUE(),[Target stock]>StartUnits,"Increase",[Target stock]<StartUnits,"Reduce","Hold"))
+
+Monthly average = DIVIDE([Registrations],DISTINCTCOUNT(Sales[month]))
+
+Lower plan = IF(HASONEVALUE(Markets[Market]),SUM(Plan[low]),IF(NOT ISFILTERED(Markets[Market]),CALCULATE(SUM(Plan[low]),Markets[Market]="INDIA")))
+
+Central plan = IF(HASONEVALUE(Markets[Market]),SUM(Plan[middle]),IF(NOT ISFILTERED(Markets[Market]),CALCULATE(SUM(Plan[middle]),Markets[Market]="INDIA")))
+
+Upper plan = IF(HASONEVALUE(Markets[Market]),SUM(Plan[high]),IF(NOT ISFILTERED(Markets[Market]),CALCULATE(SUM(Plan[high]),Markets[Market]="INDIA")))
+
+Model WAPE = IF(HASONEVALUE(Markets[Market]),AVERAGE(Plan[wape]),IF(NOT ISFILTERED(Markets[Market]),CALCULATE(AVERAGE(Plan[wape]),Markets[Market]="INDIA")))
+
+Latest YTD = VAR LastMonth = MAX(Sales[month]) RETURN IF(NOT ISBLANK(LastMonth),CALCULATE([Registrations],DATESBETWEEN(Calendar[Day],DATE(YEAR(LastMonth),1,1),LastMonth)))

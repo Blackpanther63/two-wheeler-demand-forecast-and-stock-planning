@@ -1,0 +1,30 @@
+PROJECT_HISTORY.md
+data/raw/
+data/clean/
+.env
+.env.*
+*.pem
+*.key
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+~$*
+*.pbix.autorecovery
+
+**/.pbi/
+*.abf
+sql/01_load.sql
+excel/PowerQuery.xlsx
+images/notebook.jpg
+
+# Local outputs contain source data or account details
+excel/Dealer Plan.xlsx
+images/*.jpg
+
+PROJECT_NOTES.md
+
+.local/
+
+docs/india-map/
+powerbi/Demand.Report/StaticResources/RegisteredResources/
+docs/*_map.csv
