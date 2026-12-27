@@ -1,0 +1,155 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dealer stock planner | India</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf3f7;color:#112b41;font:16px/1.5 system-ui,sans-serif}main{max-width:1010px;padding:24px;margin:auto}header,section{border-radius:14px;padding:24px 28px;margin-bottom:16px;background:white}header{background:#102940;color:white}small{color:#78e4cf;font-weight:700;letter-spacing:.12em}h1,h2,p{margin:0 0 9px}h1{font-size:clamp(24px,5vw,38px)}h2{font-size:20px}header p{color:#dce9f1;margin:0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:14px 0}label,b{font-size:14px;font-weight:600}input,select,button{font:inherit;color:inherit;padding:10px 12px;margin-top:6px;border:1px solid #9db6c5;border-radius:7px;width:100%;background:#f4f9fc}button{cursor:pointer;background:#007871;color:white;border:0;font-weight:600;width:auto;margin:4px 8px 8px 0}button+button{background:#e4f0f2;color:#164356}.kpi{background:#e8f5f3;border-radius:10px;padding:14px}.kpi:nth-child(2){color:white;background:#007871}strong{display:block;font-size:25px;font-variant-numeric:tabular-nums}#note,footer{font-size:14px;color:#456074}output{display:block;font-size:19px;font-weight:600}footer{padding:0 8px}@media(max-width:580px){main{padding:10px}header,section{padding:16px}.grid{grid-template-columns:1fr 1fr}.pick{grid-template-columns:1fr}strong{font-size:20px}}
+</style>
+<main><header><small>INDIA &nbsp; / &nbsp; TWO-WHEELER PLANNING</small><h1>Dealer stock planner</h1><p>December 2026 – February 2027 · Forecasts based on registrations through November 2026</p></header>
+<section><h2>1 &nbsp; Choose a market</h2><div class="grid pick"><label>State or union territory<select id="area"></select></label><label>Forecast month<select id="month"><option>December 2026</option><option>January 2027</option><option>February 2027</option></select></label></div>
+<div class="grid" id="forecasts"></div><p id="note"></p></section>
+<section><h2>2 &nbsp; Estimate a shipment</h2><p>Enter dealer assumptions or try the Excel example. Each month starts with its own opening stock.</p>
+<form id="inputs"><div class="grid">
+<label>Company share (%)<input type="number" id="share" min="0" max="100" step="any" required></label>
+<label>Opening units<input type="number" id="opening" min="0" max="10000000" required></label>
+<label>Delivery days<input type="number" id="lead" min="0" max="365" required></label>
+<label>Safety days<input type="number" id="safety" min="0" max="365" required></label></div>
+<button type="button" id="example">Try Andhra Pradesh example</button><button type="button" id="clear">Clear inputs</button></form>
+<div aria-live="polite"><div class="grid" id="stock"></div><output id="decision"></output></div></section>
+<footer>Personal case study · VAHAN registration forecasts · Independent state estimates<br>Target = central forecast × company share × (delivery + safety days) ÷ days in month, rounded up. Shipment assumes no inbound stock. The low and high estimates are planning scenarios. Your inputs stay in this tab.</footer></main>
+<script>
+const rows=[["ANDAMAN AND NICOBAR ISLANDS", 0, 714, 801, 892, "Recent growth", 0.1612047295410111],
+["ANDAMAN AND NICOBAR ISLANDS", 1, 820, 938, 1034, "Recent growth", 0.1612047295410111],
+["ANDAMAN AND NICOBAR ISLANDS", 2, 717, 817, 936, "Recent growth", 0.1612047295410111],
+["ANDHRA PRADESH", 0, 45084, 53041, 68759, "Holt-Winters", 0.07656776131910131],
+["ANDHRA PRADESH", 1, 55137, 62555, 76989, "Holt-Winters", 0.07656776131910131],
+["ANDHRA PRADESH", 2, 56317, 66080, 80020, "Holt-Winters", 0.07656776131910131],
+["ARUNACHAL PRADESH", 0, 1064, 1234, 1658, "Last year", 0.13189964157706094],
+["ARUNACHAL PRADESH", 1, 1238, 1392, 1816, "Last year", 0.13189964157706094],
+["ARUNACHAL PRADESH", 2, 1072, 1226, 1650, "Last year", 0.13189964157706094],
+["ASSAM", 0, 25286, 33036, 38888, "Recent growth", 0.12554707992325587],
+["ASSAM", 1, 33315, 41227, 47093, "Recent growth", 0.12554707992325587],
+["ASSAM", 2, 28259, 36104, 41754, "Recent growth", 0.12554707992325587],
+["BIHAR", 0, 53493, 66972, 101390, "Last year", 0.24308155977127757],
+["BIHAR", 1, 73704, 89459, 123877, "Last year", 0.24308155977127757],
+["BIHAR", 2, 86587, 102342, 138923, "Last year", 0.24308155977127757],
+["CHANDIGARH", 0, 1463, 1646, 2519, "Calendar regression", 0.19876157456947596],
+["CHANDIGARH", 1, 1600, 1871, 2714, "Calendar regression", 0.19876157456947596],
+["CHANDIGARH", 2, 1717, 1905, 2822, "Calendar regression", 0.19876157456947596],
+["CHHATTISGARH", 0, 32409, 39592, 49624, "Holt-Winters", 0.1066319266343778],
+["CHHATTISGARH", 1, 45554, 53347, 63980, "Holt-Winters", 0.1066319266343778],
+["CHHATTISGARH", 2, 43172, 51356, 61683, "Holt-Winters", 0.1066319266343778],
+["DADRA AND NAGAR HAVELI AND DAMAN AND DIU", 0, 1337, 1633, 1943, "Holt-Winters", 0.2030844155844156],
+["DADRA AND NAGAR HAVELI AND DAMAN AND DIU", 1, 1283, 1510, 1852, "Holt-Winters", 0.2030844155844156],
+["DADRA AND NAGAR HAVELI AND DAMAN AND DIU", 2, 1217, 1461, 1798, "Holt-Winters", 0.2030844155844156],
+["DELHI", 0, 40515, 46047, 56494, "Holt-Winters", 0.07498035989137386],
+["DELHI", 1, 59204, 63614, 75370, "Holt-Winters", 0.07498035989137386],
+["DELHI", 2, 52065, 55627, 68004, "Holt-Winters", 0.07498035989137386],
+["GOA", 0, 4529, 5136, 6386, "Last year", 0.17290442902272238],
+["GOA", 1, 4631, 5295, 6448, "Last year", 0.17290442902272238],
+["GOA", 2, 4544, 5208, 6361, "Last year", 0.17290442902272238],
+["GUJARAT", 0, 99777, 103474, 139042, "Last year", 0.19325826179652714],
+["GUJARAT", 1, 128759, 133823, 169391, "Last year", 0.19325826179652714],
+["GUJARAT", 2, 112342, 117406, 155211, "Last year", 0.19325826179652714],
+["HARYANA", 0, 63503, 71295, 83932, "Holt-Winters", 0.11066167573781736],
+["HARYANA", 1, 62517, 72668, 88069, "Holt-Winters", 0.11066167573781736],
+["HARYANA", 2, 53755, 65241, 81917, "Holt-Winters", 0.11066167573781736],
+["HIMACHAL PRADESH", 0, 9662, 9957, 12476, "Last year", 0.18759987216363055],
+["HIMACHAL PRADESH", 1, 6987, 7282, 9801, "Last year", 0.18759987216363055],
+["HIMACHAL PRADESH", 2, 5684, 6080, 8599, "Last year", 0.18759987216363055],
+["JAMMU AND KASHMIR", 0, 3614, 4735, 8270, "Last year", 0.2704743111660294],
+["JAMMU AND KASHMIR", 1, 3674, 4990, 8525, "Last year", 0.2704743111660294],
+["JAMMU AND KASHMIR", 2, 6500, 7816, 11483, "Last year", 0.2704743111660294],
+["JHARKHAND", 0, 24513, 32090, 39682, "Recent growth", 0.1925225419535829],
+["JHARKHAND", 1, 31301, 42070, 49050, "Recent growth", 0.1925225419535829],
+["JHARKHAND", 2, 27819, 36657, 44604, "Recent growth", 0.1925225419535829],
+["KARNATAKA", 0, 106177, 120215, 133256, "Holt-Winters", 0.0482794803851999],
+["KARNATAKA", 1, 137118, 150453, 165134, "Holt-Winters", 0.0482794803851999],
+["KARNATAKA", 2, 129341, 139459, 157593, "Holt-Winters", 0.0482794803851999],
+["KERALA", 0, 54280, 60618, 69509, "Recent growth", 0.11017686632593215],
+["KERALA", 1, 62276, 68440, 76911, "Recent growth", 0.11017686632593215],
+["KERALA", 2, 58047, 64258, 74648, "Recent growth", 0.11017686632593215],
+["LADAKH", 0, 0, 23, 73, "Recent growth", 0.8270427208627126],
+["LADAKH", 1, 0, 20, 73, "Recent growth", 0.8270427208627126],
+["LADAKH", 2, 0, 39, 90, "Recent growth", 0.8270427208627126],
+["LAKSHADWEEP", 0, 70, 94, 124, "Holt-Winters", 0.3338391502276176],
+["LAKSHADWEEP", 1, 71, 100, 140, "Holt-Winters", 0.3338391502276176],
+["LAKSHADWEEP", 2, 78, 112, 150, "Holt-Winters", 0.3338391502276176],
+["MADHYA PRADESH", 0, 54489, 67467, 102224, "Last year", 0.24584285308196638],
+["MADHYA PRADESH", 1, 93106, 112322, 147079, "Last year", 0.24584285308196638],
+["MADHYA PRADESH", 2, 83272, 102488, 145702, "Last year", 0.24584285308196638],
+["MAHARASHTRA", 0, 160902, 185506, 217602, "Recent growth", 0.13518801802841512],
+["MAHARASHTRA", 1, 214375, 247571, 279106, "Recent growth", 0.13518801802841512],
+["MAHARASHTRA", 2, 177390, 203890, 232844, "Recent growth", 0.13518801802841512],
+["MANIPUR", 0, 1838, 2839, 4078, "Holt-Winters", 0.2850683800165176],
+["MANIPUR", 1, 977, 2622, 4026, "Holt-Winters", 0.2850683800165176],
+["MANIPUR", 2, 1136, 2848, 4454, "Holt-Winters", 0.2850683800165176],
+["MEGHALAYA", 0, 1781, 2048, 2419, "Holt-Winters", 0.0948537117285524],
+["MEGHALAYA", 1, 2038, 2361, 2729, "Holt-Winters", 0.0948537117285524],
+["MEGHALAYA", 2, 2047, 2348, 2750, "Holt-Winters", 0.0948537117285524],
+["MIZORAM", 0, 2070, 2449, 2813, "Recent growth", 0.12059345313036511],
+["MIZORAM", 1, 2581, 2921, 3319, "Recent growth", 0.12059345313036511],
+["MIZORAM", 2, 1915, 2242, 2588, "Recent growth", 0.12059345313036511],
+["NAGALAND", 0, 291, 442, 612, "Calendar regression", 0.14316051173149635],
+["NAGALAND", 1, 392, 537, 729, "Calendar regression", 0.14316051173149635],
+["NAGALAND", 2, 499, 632, 828, "Calendar regression", 0.14316051173149635],
+["ODISHA", 0, 45175, 57074, 63546, "Recent growth", 0.0823613721395211],
+["ODISHA", 1, 62413, 73101, 79507, "Recent growth", 0.0823613721395211],
+["ODISHA", 2, 61403, 72339, 79554, "Recent growth", 0.0823613721395211],
+["PUDUCHERRY", 0, 4007, 4628, 5266, "Recent growth", 0.10967599335777882],
+["PUDUCHERRY", 1, 7518, 8233, 8893, "Recent growth", 0.10967599335777882],
+["PUDUCHERRY", 2, 5439, 6234, 7018, "Recent growth", 0.10967599335777882],
+["PUNJAB", 0, 39783, 45591, 53734, "Recent growth", 0.15429268643374627],
+["PUNJAB", 1, 47168, 54533, 63212, "Recent growth", 0.15429268643374627],
+["PUNJAB", 2, 35830, 45230, 53518, "Recent growth", 0.15429268643374627],
+["RAJASTHAN", 0, 96848, 111629, 126764, "Holt-Winters", 0.10306634969607219],
+["RAJASTHAN", 1, 101727, 119554, 135539, "Holt-Winters", 0.10306634969607219],
+["RAJASTHAN", 2, 96095, 118573, 141322, "Holt-Winters", 0.10306634969607219],
+["SIKKIM", 0, 382, 453, 594, "Last year", 0.21674822675537472],
+["SIKKIM", 1, 601, 672, 813, "Last year", 0.21674822675537472],
+["SIKKIM", 2, 467, 542, 683, "Last year", 0.21674822675537472],
+["TAMIL NADU", 0, 120137, 125678, 178827, "Last year", 0.25868765381421416],
+["TAMIL NADU", 1, 196995, 202996, 256145, "Last year", 0.25868765381421416],
+["TAMIL NADU", 2, 181663, 187664, 240813, "Last year", 0.25868765381421416],
+["TELANGANA", 0, 62052, 66831, 79910, "Last year", 0.14668006349935983],
+["TELANGANA", 1, 56641, 61420, 74499, "Last year", 0.14668006349935983],
+["TELANGANA", 2, 52858, 57637, 72477, "Last year", 0.14668006349935983],
+["TRIPURA", 0, 3184, 3618, 4155, "Recent growth", 0.09454968428049186],
+["TRIPURA", 1, 3005, 3495, 4060, "Recent growth", 0.09454968428049186],
+["TRIPURA", 2, 2619, 3205, 3769, "Recent growth", 0.09454968428049186],
+["UTTAR PRADESH", 0, 121637, 152462, 240607, "Last year", 0.20192809027111305],
+["UTTAR PRADESH", 1, 211707, 246187, 334332, "Last year", 0.20192809027111305],
+["UTTAR PRADESH", 2, 207329, 241809, 336495, "Last year", 0.20192809027111305],
+["UTTARAKHAND", 0, 11606, 12615, 18002, "Last year", 0.20302149003392397],
+["UTTARAKHAND", 1, 16170, 17367, 22754, "Last year", 0.20302149003392397],
+["UTTARAKHAND", 2, 13656, 14853, 20997, "Last year", 0.20302149003392397],
+["WEST BENGAL", 0, 77579, 85033, 107744, "Last year", 0.11644531207556601],
+["WEST BENGAL", 1, 78100, 83131, 105842, "Last year", 0.11644531207556601],
+["WEST BENGAL", 2, 78498, 83529, 106240, "Last year", 0.11644531207556601]];
+const el=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString('en-IN');
+const markets=[...new Set(rows.map(r=>r[0]))].sort();
+for(const state of markets)el('area').add(new Option(state,state));
+function plan(mid,share,opening,lead,safety,days){
+ const target=Math.ceil(mid*share*(lead+safety)/(100*days));
+ return [Math.round(mid*share/100),target,Math.max(0,target-opening),target>opening?'Increase stock':target===opening?'Hold stock':'Reduce future receipts'];
+}
+function cards(id,labels,values){
+ el(id).innerHTML=labels.map((l,i)=>'<div class="kpi"><b>'+l+'</b><strong>'+fmt(values[i])+'</strong></div>').join('');
+}
+function render(){
+ const i=el('month').selectedIndex;
+ const [state,month,lo,mid,hi,model,wape]=rows.find(r=>r[0]===el('area').value&&r[1]===i);
+ cards('forecasts',['Low scenario','Central forecast','High scenario'],[lo,mid,hi]);
+ el('note').textContent=model+' · Holdout WAPE '+(100*wape).toFixed(2)+'% · January–November 2026';
+ if(!el('inputs').checkValidity()){el('stock').textContent='';el('decision').textContent='Enter all four valid inputs to see the stock decision.';return}
+ const args=['share','opening','lead','safety'].map(id=>el(id).valueAsNumber);
+ args.push([31,31,28][i]);
+ const result=plan(mid,...args);
+ cards('stock',['Expected sales','Target stock','Units to send'],result);
+ el('decision').textContent=result[3]+'. '+(plan(lo,...args)[1]>args[1]?'All three scenarios call for more stock.':plan(hi,...args)[1]<args[1]?'Opening stock exceeds every target.':'Review the range before committing.');
+}
+el('area').value='ANDHRA PRADESH';
+el('inputs').onsubmit=e=>e.preventDefault();
+el('example').onclick=()=>{el('area').value='ANDHRA PRADESH';el('month').selectedIndex=0;['share','opening','lead','safety'].forEach((id,i)=>el(id).value=[10,100,7,14][i]);render()};
+el('clear').onclick=()=>{el('inputs').reset();render()};
+document.addEventListener('input',render);render();
+</script></html>
