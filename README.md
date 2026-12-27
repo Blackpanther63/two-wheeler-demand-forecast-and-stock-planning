@@ -24,7 +24,9 @@
   <a href="docs/sql_results.md">12 SQL questions</a>
 </p>
 
-[![Power BI overview showing 146.2 million registrations, the monthly trend, state rankings and India map](images/overview.png)](https://raw.githubusercontent.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/main/images/overview.png)
+[![Power BI overview showing 146.2 million registrations, the monthly trend, state rankings and India map](images/clear/overview.png)](https://raw.githubusercontent.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/main/images/clear/overview.png)
+
+[Full resolution](https://raw.githubusercontent.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/main/images/clear/overview.png) · [Zoom into the table](https://raw.githubusercontent.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/main/images/clear/overview-table.png)
 
 ## Results snapshot
 
@@ -43,17 +45,50 @@
 
 ### 01 · Demand overview
 
-[Open the overview above](images/overview.png) to see the monthly trend and the market ranking. Uttar Pradesh led with **20,780,284** registrations over 95 complete months. In Power BI Desktop, select a state to filter the chart and table. EV share stays national because the fuel export covers all India.
+[Open the overview](https://raw.githubusercontent.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/main/images/clear/overview.png) to see the monthly trend and the market ranking. Uttar Pradesh led with **20,780,284** registrations over 95 complete months. In Power BI Desktop, select a state to filter the chart and table. EV share stays national because the fuel export covers all India.
+
+<details>
+<summary>Read the top five markets as text (Jan 2019–Nov 2026)</summary>
+
+| Rank | Market | Registrations |
+|---:|---|---:|
+| 1 | Uttar Pradesh | 20,780,284 |
+| 2 | Maharashtra | 14,561,554 |
+| 3 | Tamil Nadu | 11,902,184 |
+| 4 | Karnataka | 9,454,131 |
+| 5 | Gujarat | 9,333,718 |
+
+</details>
 
 ### 02 · Festival effect
 
-[![Power BI comparison of October and November registrations by year, with Diwali dates and uplift](images/festival.png)](https://raw.githubusercontent.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/main/images/festival.png)
+[![Power BI comparison of October and November registrations by year, with Diwali dates and uplift](images/clear/festival.png)](https://raw.githubusercontent.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/main/images/clear/festival.png)
+
+[Full resolution](https://raw.githubusercontent.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/main/images/clear/festival.png) · [Zoom into the table](https://raw.githubusercontent.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/main/images/clear/festival-table.png)
 
 The tallest November bar comes after a quieter October. Together the two months recorded **5,735,049** registrations in 2026, down from **5,886,902** in 2025. The 57.3% card pools all eight years. The 62.3% table entry covers 2026 alone.
 
+<details>
+<summary>Read festival demand by year as text</summary>
+
+| Diwali | October | November | Combined | Uplift vs Aug–Sep |
+|---|---:|---:|---:|---:|
+| 08 Nov 2026 | 2,336,858 | 3,398,191 | 5,735,049 | 62.3% |
+| 20 Oct 2025 | 3,240,779 | 2,646,123 | 5,886,902 | 111.8% |
+| 31 Oct 2024 | 2,136,794 | 2,715,098 | 4,851,892 | 82.3% |
+| 12 Nov 2023 | 1,567,373 | 2,325,680 | 3,893,053 | 44.8% |
+| 24 Oct 2022 | 1,779,237 | 1,925,685 | 3,704,922 | 57.3% |
+| 04 Nov 2021 | 1,183,178 | 1,662,506 | 2,845,684 | 27.0% |
+| 14 Nov 2020 | 1,281,252 | 1,709,590 | 2,990,842 | 26.9% |
+| 27 Oct 2019 | 1,700,200 | 2,090,437 | 3,790,637 | 34.8% |
+
+</details>
+
 ### 03 · Forecast and stock plan
 
-[![Power BI forecast scenarios with market, company share, stock cover and opening inventory controls](images/planning.png)](https://raw.githubusercontent.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/main/images/planning.png)
+[![Power BI forecast scenarios with market, company share, stock cover and opening inventory controls](images/clear/planning.png)](https://raw.githubusercontent.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/main/images/clear/planning.png)
+
+[Full resolution](https://raw.githubusercontent.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/main/images/clear/planning.png) · [Zoom into the table](https://raw.githubusercontent.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/main/images/clear/planning-table.png)
 
 The cards show India by default. Drill through from a market, then enter company share, cover days and opening stock to see the proposed action. The low and high totals are sums of monthly scenarios.
 
