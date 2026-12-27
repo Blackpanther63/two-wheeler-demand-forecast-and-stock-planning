@@ -15,7 +15,7 @@
 
 <p align="center">
   <a href="#power-bi"><strong>View dashboards</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/raw/refs/heads/main/docs/planner.html"><strong>Download stock planner</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/raw/refs/heads/main/docs/stock-planner.zip"><strong>Download stock planner (ZIP)</strong></a> &nbsp;·&nbsp;
   <a href="docs/manager.md">Manager brief</a> &nbsp;·&nbsp;
   <a href="notebooks/Planning.ipynb">Notebook</a> &nbsp;·&nbsp;
   <a href="docs/sql_results.md">12 SQL questions</a>
@@ -66,7 +66,7 @@ The cards show India by default. Drill through from a market, then enter company
 
 ![Excel planner with blue input columns for share, opening stock, delivery days and safety days](images/planner.png)
 
-**Try a shipment decision.** [Download the offline planner](https://github.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/raw/refs/heads/main/docs/planner.html), open it in a browser and select **Try Andhra Pradesh example**. The demo uses the same 108 state-month forecasts as the Excel planner. All inputs stay in your browser.
+**Try a shipment decision.** [Download the offline planner](https://github.com/Blackpanther63/two-wheeler-demand-forecast-and-stock-planning/raw/refs/heads/main/docs/stock-planner.zip), extract the ZIP, open [planner.html](docs/planner.html) in a browser and select **Try Andhra Pradesh example**. The demo uses the same 108 state-month forecasts as the Excel planner. All inputs stay in your browser.
 
 | December 2026 example | Calculation | Units |
 |---|---|---:|
